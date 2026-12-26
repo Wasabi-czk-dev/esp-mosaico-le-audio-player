@@ -1,0 +1,178 @@
+menu "ESP-Mosaico LE Audio Player"
+
+    choice PLAYER_LC3_PRESET
+        prompt "LC3 unicast preset"
+        default PLAYER_PRESET_16_2_1
+        help
+            Codec configuration offered to the earbuds in ASCS Config.
+            16_2_1 (16 kHz, 10 ms, 40 octets) is the BAP mandatory
+            configuration and the upstream example default; start here.
+            48_2_1 / 48_4_1 sound better but need a peer that lists them
+            in PACS.
+
+        config PLAYER_PRESET_16_2_1
+            bool "16_2_1 (16 kHz, 10 ms, 40 octets)"
+        config PLAYER_PRESET_48_2_1
+            bool "48_2_1 (48 kHz, 10 ms, 100 octets)"
+        config PLAYER_PRESET_48_4_1
+            bool "48_4_1 (48 kHz, 10 ms, 120 octets)"
+    endchoice
+
+    config PLAYER_TARGET_NAME
+        string "Only connect to this advertised name (empty = any LE Audio device)"
+        default ""
+        help
+            When non-empty, scanning only matches a connectable advertiser
+            whose complete/shortened local name equals this string (and
+            which advertises ASCS/PACS). Use it when several LE Audio
+            devices are in range. Empty connects to the first LE Audio
+            advertiser found.
+
+    config PLAYER_CONFIGURE_SOURCE
+        bool "Also configure source ASEs (earbud microphone)"
+        default n
+        help
+            Off (default): only sink ASEs are configured, i.e. playback
+            to the earbuds. Source ASEs are still discovered and logged.
+            On: source ASEs are configured/started like the upstream
+            example (received audio is currently discarded).
+
+    config PLAYER_TONE_FREQ_LEFT_HZ
+        int "Test tone frequency, first sink stream (Hz)"
+        default 440
+        range 20 8000
+
+    config PLAYER_TONE_FREQ_RIGHT_HZ
+        int "Test tone frequency, second sink stream (Hz)"
+        default 660
+        range 20 8000
+        help
+            Different from the left tone on purpose, so left/right can be
+            told apart by ear during bring-up.
+
+    config PLAYER_TONE_AMPLITUDE_PERCENT
+        int "Test tone amplitude (% of full scale)"
+        default 25
+        range 1 90
+
+    choice PLAYER_BOARD_REVISION
+        prompt "ESP-Mosaico CoreBoard revision (display pins)"
+        default PLAYER_BOARD_V1_2
+        help
+            Pin assignments differ between CoreBoard revisions.
+            Check the silkscreen version on the mainboard.
+            V1.2 is the revision sold with the Vision Combo Kit.
+            (Same values as the receiver project.)
+
+        config PLAYER_BOARD_V1_2
+            bool "CoreBoard V1.2"
+        config PLAYER_BOARD_V1_0
+            bool "CoreBoard V1.0"
+    endchoice
+
+    config PLAYER_UI_ENABLE
+        bool "Enable display UI (CO5300 + CST9220 + LVGL)"
+        default y
+        help
+            Shows scanning / found / connecting / connected /
+            streaming / transfer progress / error on the onboard
+            480x480 AMOLED, and enables the serial screenshot
+            commands (shot / shotseq) for README/GIF material.
+            The UI runs in its own task and never blocks audio/BLE.
+
+    config PLAYER_I2C_SDA_GPIO
+        int
+        default 56 if PLAYER_BOARD_V1_2
+        default 0 if PLAYER_BOARD_V1_0
+        depends on PLAYER_UI_ENABLE
+
+    config PLAYER_I2C_SCL_GPIO
+        int
+        default 3 if PLAYER_BOARD_V1_2
+        default 1 if PLAYER_BOARD_V1_0
+        depends on PLAYER_UI_ENABLE
+
+    config PLAYER_LCD_PWR_GPIO
+        int "Display power control GPIO (VCC_3V3_CTRL, active-low)"
+        default 60
+        depends on PLAYER_UI_ENABLE
+        help
+            ESP-Mosaico user guide V1.2: GPIO60 controls the display
+            3.3 V rail, active-low. Set to -1 to leave the rail alone.
+
+    config PLAYER_LCD_CS_GPIO
+        int "LCD chip select (LCD_CS) GPIO"
+        default 50
+        depends on PLAYER_UI_ENABLE
+
+    config PLAYER_LCD_SCL_GPIO
+        int "LCD QSPI clock (LCD_SCL) GPIO"
+        default 42 if PLAYER_BOARD_V1_2
+        default 44 if PLAYER_BOARD_V1_0
+        depends on PLAYER_UI_ENABLE
+        help
+            V1.2 guide: GPIO42. V1.0 swapped LCD_SCL/LCD_RST against
+            V1.2 (see the V1.2 guide's revision notes).
+
+    config PLAYER_LCD_DATA0_GPIO
+        int "LCD QSPI DATA0 GPIO"
+        default 36
+        depends on PLAYER_UI_ENABLE
+
+    config PLAYER_LCD_DATA1_GPIO
+        int "LCD QSPI DATA1 GPIO"
+        default 51
+        depends on PLAYER_UI_ENABLE
+
+    config PLAYER_LCD_DATA2_GPIO
+        int "LCD QSPI DATA2 GPIO"
+        default 35
+        depends on PLAYER_UI_ENABLE
+
+    config PLAYER_LCD_DATA3_GPIO
+        int "LCD QSPI DATA3 GPIO"
+        default 9
+        depends on PLAYER_UI_ENABLE
+
+    config PLAYER_LCD_RST_GPIO
+        int "LCD reset (LCD_RST) GPIO"
+        default 44 if PLAYER_BOARD_V1_2
+        default 42 if PLAYER_BOARD_V1_0
+        depends on PLAYER_UI_ENABLE
+
+    config PLAYER_LCD_BRIGHTNESS
+        int "Initial display brightness (percent)"
+        range 0 100
+        default 80
+        depends on PLAYER_UI_ENABLE
+
+    config PLAYER_TOUCH_INT_GPIO
+        int "Touch interrupt (TOUCH_INT) GPIO"
+        default 6
+        depends on PLAYER_UI_ENABLE
+        help
+            CST9220 (I2C 0x5A). The V1.2 pin table assigns no GPIO
+            to TP_RST, so the touch controller is used without a
+            reset line. Touch is optional in this firmware.
+
+    choice PLAYER_DIAG_MODE
+        prompt "Diagnostic boot mode (bring-up only)"
+        default PLAYER_DIAG_FULL
+        help
+            FULL is the normal player. The other modes exist to
+            bisect a board that does not boot / does not enumerate
+            USB after flashing: MINIMAL only logs a heartbeat,
+            UI_ONLY adds display init, BT_ONLY skips UI/SPIFFS/MP3
+            and goes straight to BLE + LE Audio.
+
+        config PLAYER_DIAG_FULL
+            bool "Full player (normal)"
+        config PLAYER_DIAG_MINIMAL
+            bool "Minimal: boot marker + heartbeat only"
+        config PLAYER_DIAG_UI_ONLY
+            bool "UI only: display init + heartbeat"
+        config PLAYER_DIAG_BT_ONLY
+            bool "BT only: no UI/SPIFFS/MP3, BLE + LE Audio"
+    endchoice
+
+endmenu

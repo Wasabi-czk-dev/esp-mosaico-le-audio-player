@@ -1,0 +1,13 @@
+dependencies:
+  example_init:
+    path: ${IDF_PATH}/examples/bluetooth/esp_ble_audio/common_components/example_init
+  example_utils:
+    path: ${IDF_PATH}/examples/bluetooth/esp_ble_audio/common_components/example_utils
+  # LC3 encoder for the TX path (same version as the receiver project)
+  espressif/esp_audio_codec: "2.6.2"
+  # ESP-Mosaico display UI: CO5300 QSPI AMOLED + CST9220 touch + LVGL
+  # (same versions as the receiver project esp-mosaico-le-audio)
+  espressif/esp_lcd_co5300: "^2.0.0"
+  espressif/esp_lcd_touch_cst9220: "^0.1.2"
+  espressif/esp_lvgl_port: "^2.0.0"
+  lvgl/lvgl: "^8.3.0"

@@ -1,0 +1,11 @@
+# ESP-Mosaico has 16 MB flash. Single app (no OTA), larger factory slot
+# for the LE Audio stack + LC3 encoder. Same layout as the receiver
+# project (esp-mosaico-le-audio); app starts at 0x10000.
+# storage: SPIFFS for the BLE-transferred MP3 track (single track,
+# max 7.5 MiB; see track_store.h). factory ends at 0x610000, storage
+# 8 MiB ends at 0xE10000, leaving ~1.9 MiB of flash unused.
+# Name,   Type, SubType, Offset,  Size,    Flags
+nvs,      data, nvs,     0x9000,  0x6000,
+phy_init, data, phy,     0xf000,  0x1000,
+factory,  app,  factory, 0x10000, 6M,
+storage,  data, spiffs,  0x610000, 8M,

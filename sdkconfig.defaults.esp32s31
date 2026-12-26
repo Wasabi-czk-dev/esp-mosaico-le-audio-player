@@ -1,0 +1,11 @@
+# Override some defaults so BT stack is enabled
+# by default in this example
+
+CONFIG_IDF_TARGET="esp32s31"
+
+CONFIG_BT_LE_ISO_SUPPORT=y
+
+# ESP-Mosaico carries 16 MB NOR flash (ESP32-S31NRV16); the IDF preview
+# default of 2 MB would waste most of it.
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="16MB"

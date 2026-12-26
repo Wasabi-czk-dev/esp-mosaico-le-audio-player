@@ -1,0 +1,9 @@
+build/
+build_*/
+sdkconfig
+sdkconfig.old
+managed_components/
+dependencies.lock
+build-diag-*/
+diag-bin/
+__pycache__/

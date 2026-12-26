@@ -1,0 +1,5 @@
+CONFIG_PLAYER_DIAG_MINIMAL=y
+# Receiver-project console config: UART0 primary, USB Serial/JTAG
+# secondary (logs mirrored to the USB COM port).
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_SECONDARY_USB_SERIAL_JTAG=y
